@@ -182,9 +182,34 @@ function pollCard(poll) {
   return card;
 }
 
+const pages = Array.from(document.querySelectorAll("[data-page]"));
+function showPage(focus = false) {
+  const target = location.hash.slice(1);
+  const page = target.startsWith("poll-") ? "polls"
+    : pages.some(item => item.dataset.page === target) ? target : "home";
+  for (const item of pages) item.hidden = item.dataset.page !== page;
+  for (const link of document.querySelectorAll("nav a[href^='#']")) {
+    if (link.hash === "#" + page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  const deepLink = document.getElementById(target);
+  if (target.startsWith("poll-") && deepLink) {
+    deepLink.scrollIntoView();
+    if (focus) deepLink.querySelector("h3")?.focus({ preventScroll: true });
+  } else if (focus) {
+    window.scrollTo(0, 0);
+    pages.find(item => item.dataset.page === page)?.querySelector("h1, h2")?.focus({ preventScroll: true });
+  }
+  if (page === "polls" || page === "my-votes") void load();
+}
+window.addEventListener("hashchange", () => showPage(true));
+
 async function load() {
   try {
     const polls = await request("/polls");
+    myVotes.clear();
+    history.replaceChildren();
+    emptyHistory.hidden = false;
     polls.forEach(addToHistory);
     const featuredPoll = polls.find(poll => poll.id === "campus-hours") ?? polls[0];
     if (featuredPoll) featured.replaceChildren(pollCard(featuredPoll));
@@ -192,7 +217,7 @@ async function load() {
     list.replaceChildren(...otherPolls.map(pollCard));
     empty.hidden = otherPolls.length > 0;
     status.textContent = polls.length ? "" : "No polls yet.";
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (location.hash.startsWith("#poll-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch {
     status.textContent = "Polls are unavailable. Refresh to try again.";
   }
@@ -221,4 +246,4 @@ form.addEventListener("submit", async event => {
   }
 });
 
-load();
+showPage();
