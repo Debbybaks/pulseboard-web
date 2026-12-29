@@ -20,8 +20,5 @@ python3 -m http.server 5173
 
 Open http://localhost:5173. For deployment, set the frontend’s API URL to the hosted backend and set the backend’s `FRONTEND_ORIGIN` to the exact frontend origin.
 
-## Design reference
-
-Vivian Ogbonna’s [SaySo](https://sayso-orpin.vercel.app/) was a reference for the polling workflow, particularly the separate vote, results, and share actions. Pulseboard uses its own layout, wording, visual design, and implementation.
 
 **Deborah Oluwatosin Bakare** · [Debbybaks](https://github.com/Debbybaks)
