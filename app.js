@@ -58,7 +58,7 @@ function refreshProfile() {
 
 function openProfileEditor() {
   refreshProfile();
-  document.querySelector("#profile-heading").textContent = member.name ? "Edit profile" : "Set up your profile";
+  document.querySelector("#profile-heading").textContent = member.name ? "Edit voting profile" : "Set up your voting profile";
   profileForm.querySelector('button[type="submit"]').textContent = member.name ? "Save changes" : "Continue";
   profileStatus.textContent = "";
   profile.showModal();
