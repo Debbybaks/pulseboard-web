@@ -14,6 +14,65 @@ try {
   // Private browsing may block storage.
 }
 
+const history = document.querySelector("#vote-history");
+const emptyHistory = document.querySelector("#vote-history-empty");
+const myVotes = new Map();
+
+function addToHistory(poll) {
+  if (poll.selected === null) return;
+  myVotes.set(poll.id, poll);
+  history.replaceChildren(...Array.from(myVotes.values(), item => {
+    const row = element("li", "");
+    const link = element("a", item.question);
+    link.href = "#poll-" + item.id;
+    row.append(link, element("span", " · " + item.options[item.selected]));
+    return row;
+  }));
+  emptyHistory.hidden = myVotes.size > 0;
+}
+
+const profile = document.querySelector("#profile-dialog");
+const profileForm = document.querySelector("#profile-form");
+const profileStatus = document.querySelector("#profile-status");
+const signOut = document.querySelector("#sign-out");
+let displayName = "";
+try { displayName = localStorage.getItem("pulseboard-name") ?? ""; } catch { }
+
+function refreshProfile() {
+  for (const link of document.querySelectorAll(".profile-link")) link.textContent = displayName ? "My profile" : "Sign in";
+  profileForm.elements.name.value = displayName;
+  signOut.hidden = !displayName;
+}
+
+for (const link of document.querySelectorAll(".profile-link")) {
+  link.addEventListener("click", () => { profileStatus.textContent = ""; profile.showModal(); });
+}
+document.querySelector("#close-profile").addEventListener("click", () => profile.close());
+profileForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const name = profileForm.elements.name.value.trim();
+  if (!name) { profileStatus.textContent = "Enter a display name."; return; }
+  try {
+    localStorage.setItem("pulseboard-name", name);
+    displayName = name;
+    refreshProfile();
+    profile.close();
+  } catch {
+    profileStatus.textContent = "This browser blocked storage.";
+  }
+});
+signOut.addEventListener("click", () => {
+  try {
+    localStorage.removeItem("pulseboard-name");
+    displayName = "";
+    refreshProfile();
+    profile.close();
+  } catch {
+    profileStatus.textContent = "This browser blocked storage.";
+  }
+});
+refreshProfile();
+
 async function request(path, data) {
   const response = await fetch(apiBase + path, {
     method: data ? "POST" : "GET",
@@ -33,49 +92,107 @@ function element(tag, text, className) {
 }
 
 function pollCard(poll) {
-  const card = element("article", "", "card");
+  const card = element("article", "", "card poll-card");
+  card.id = "poll-" + poll.id;
   const heading = element("h3", poll.question);
+  heading.tabIndex = -1;
   const total = poll.counts.reduce((sum, count) => sum + count, 0);
-  const choices = element("div", "");
+  const choices = element("fieldset", "", "choices");
+  const legend = element("legend", "Choose one option");
+  choices.append(legend);
+  const results = element("div", "", "poll-results");
+  results.id = card.id + "-results";
+  results.hidden = poll.selected === null;
   const message = element("p", "");
   message.setAttribute("role", "status");
+  const choiceForm = element("form", "");
+  const vote = element("button", "Cast my vote", "button primary vote-button");
+  vote.type = "submit";
+  vote.disabled = true;
   poll.options.forEach((option, index) => {
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "option";
+    input.value = String(index);
+    const label = element("label", "", "poll-choice");
+    label.append(input, element("span", option));
+    choices.append(label);
     const percent = total ? Math.round(poll.counts[index] / total * 100) : 0;
-    const button = element("button", "", "option");
-    button.type = "button";
-    button.style.setProperty("--share", percent + "%");
-    button.disabled = poll.selected !== null;
-    if (poll.selected === index) button.classList.add("chosen");
-    const label = poll.selected === index ? option + " (your vote)" : option;
-    button.append(element("span", label), element("span", percent + "%"));
-    button.addEventListener("click", async () => {
-      for (const choice of choices.children) choice.disabled = true;
-      try {
-        const updated = await request("/polls/" + poll.id + "/votes", { option: index });
-        const next = pollCard(updated);
-        card.replaceWith(next);
-        next.querySelector("h3").focus();
-      } catch (error) {
-        message.textContent = error.message;
-        for (const choice of choices.children) choice.disabled = false;
-      }
-    });
-    choices.append(button);
+    const row = element("div", "", "result-row");
+    row.style.setProperty("--share", percent + "%");
+    row.append(element("span", option + (poll.selected === index ? " · Your vote" : "")), element("strong", percent + "%"));
+    results.append(row);
   });
-  heading.tabIndex = -1;
-  card.append(heading, choices, element("p", total + (total === 1 ? " vote" : " votes"), "count"), message);
+
+  choiceForm.hidden = poll.selected !== null;
+  choiceForm.append(choices, vote);
+  choiceForm.addEventListener("change", () => { vote.disabled = false; });
+  choiceForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const option = new FormData(choiceForm).get("option");
+    if (option === null) return;
+    choices.disabled = true;
+    vote.disabled = true;
+    message.textContent = "Saving your vote…";
+    try {
+      const updated = await request("/polls/" + poll.id + "/votes", { option: Number(option) });
+      addToHistory(updated);
+      const next = pollCard(updated);
+      card.replaceWith(next);
+      next.querySelector("h3").focus();
+    } catch (error) {
+      message.textContent = error.message;
+      choices.disabled = false;
+      vote.disabled = false;
+    }
+  });
+
+  const toolbar = element("div", "", "poll-toolbar");
+  const toggle = element("button", results.hidden ? "View results" : "Hide results", "button secondary");
+  toggle.type = "button";
+  toggle.setAttribute("aria-controls", results.id);
+  toggle.setAttribute("aria-expanded", String(!results.hidden));
+  toggle.addEventListener("click", () => {
+    results.hidden = !results.hidden;
+    toggle.textContent = results.hidden ? "View results" : "Hide results";
+    toggle.setAttribute("aria-expanded", String(!results.hidden));
+  });
+  const share = element("button", "Share poll", "button secondary");
+  share.type = "button";
+  share.addEventListener("click", async () => {
+    const url = new URL(location.pathname, location.origin);
+    url.hash = card.id;
+    try {
+      if (navigator.share) await navigator.share({ title: poll.question, url: url.href });
+      else {
+        await navigator.clipboard.writeText(url.href);
+        message.textContent = "Poll link copied.";
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        message.replaceChildren(element("span", "Copy this link: "));
+        const link = element("a", url.href);
+        link.href = url.href;
+        message.append(link);
+      }
+    }
+  });
+  toolbar.append(element("p", total + (total === 1 ? " vote" : " votes"), "count"), toggle, share);
+  card.append(heading, choiceForm, results, toolbar, message);
   return card;
 }
 
 async function load() {
   try {
     const polls = await request("/polls");
+    polls.forEach(addToHistory);
     const featuredPoll = polls.find(poll => poll.id === "campus-hours") ?? polls[0];
     if (featuredPoll) featured.replaceChildren(pollCard(featuredPoll));
     const otherPolls = polls.filter(poll => poll !== featuredPoll);
     list.replaceChildren(...otherPolls.map(pollCard));
     empty.hidden = otherPolls.length > 0;
     status.textContent = polls.length ? "" : "No polls yet.";
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch {
     status.textContent = "Polls are unavailable. Refresh to try again.";
   }
