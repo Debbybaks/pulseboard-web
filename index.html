@@ -12,7 +12,7 @@
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Pulseboard</a>
     <nav aria-label="Main">
       <a href="#polls">Explore polls</a>
-      <a href="#how" class="desktop-nav">How it works</a>
+      <a href="#how" class="desktop-nav">Quick guide</a>
       <button class="button secondary profile-link" type="button">Sign in</button>
       <a class="button primary" href="#create">Create a poll</a>
     </nav>
@@ -52,11 +52,11 @@
         </form>
       </section>
       <section id="how" data-page="how" class="section-page card" hidden>
-        <h2 tabindex="-1">How it works</h2>
+        <h2 tabindex="-1">Quick guide</h2>
         <ol class="guide-list">
-          <li><strong>Ask a question</strong><span>Add two to four options and publish.</span></li>
-          <li><strong>Cast your vote</strong><span>Pick an option, then confirm your choice.</span></li>
-          <li><strong>Share the poll</strong><span>Send the link and check the results as votes come in.</span></li>
+          <li><strong>Ask a question</strong><span>Give people two to four answers to choose from.</span></li>
+          <li><strong>Cast your vote</strong><span>Select an answer and submit it to count your vote.</span></li>
+          <li><strong>Share the poll</strong><span>Copy the poll link to your group chat. Come back to check the tally.</span></li>
         </ol>
       </section>
       <section id="my-votes" data-page="my-votes" class="section-page card" hidden>
@@ -76,10 +76,10 @@
             </div>
             <button id="edit-profile" class="button secondary" type="button">Edit profile</button>
           </div>
-          <p class="member-note">Profile saved on this device</p>
+          <p class="member-note">Your profile is stored in this browser.</p>
           <div class="member-activity">
             <div><strong id="member-vote-count">—</strong><span>Polls voted in</span></div>
-            <a class="button primary" href="#my-votes">View my votes <span aria-hidden="true">↗</span></a>
+            <a class="button primary" href="#my-votes">Open voting history <span aria-hidden="true">↗</span></a>
           </div>
           <button class="button secondary" id="sign-out" type="button">Sign out</button>
           <p role="status" id="member-status"></p>
@@ -94,7 +94,7 @@
       <p>Your display name stays in this browser. Voting uses your browser ID.</p>
       <form id="profile-form">
         <label>Display name <input name="name" maxlength="35" autocomplete="nickname" required></label>
-        <label>Campus or school (optional) <input name="campus" maxlength="65" autocomplete="organization"></label>
+        <label>University (optional) <input name="campus" maxlength="65" autocomplete="organization"></label>
         <button class="button primary" type="submit">Continue</button>
         <p role="status" id="profile-status"></p>
       </form>
@@ -105,7 +105,7 @@
       <a class="brand" href="/">Pulseboard</a>
       <nav aria-label="Footer">
         <a href="#polls">Explore polls</a><a href="#create">Create a poll</a>
-        <a href="#how">How it works</a><a href="#my-votes">My votes</a>
+        <a href="#how">Quick guide</a><a href="#my-votes">My votes</a>
         <button class="button secondary profile-link" type="button">Sign in</button>
       </nav>
     </div>
