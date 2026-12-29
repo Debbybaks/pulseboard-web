@@ -9,10 +9,11 @@
 </head>
 <body>
   <header class="shell masthead">
-    <a class="brand" href="/">Pulseboard<span>.</span></a>
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Pulseboard</a>
     <nav aria-label="Main">
       <a href="#polls">Explore polls</a>
-      <a class="button secondary" href="#create">Create a poll</a>
+      <button class="button secondary profile-link" type="button">Sign in</button>
+      <a class="button primary" href="#create">Create a poll</a>
     </nav>
   </header>
   <main class="shell">
@@ -48,6 +49,44 @@
         </form>
       </section>
     </div>
+    <section class="extras" aria-label="Poll guide and voting history">
+      <section id="how" class="card">
+        <h2>How it works</h2>
+        <ol class="guide-list">
+          <li><strong>Ask a question</strong><span>Add two to four options and publish.</span></li>
+          <li><strong>Cast your vote</strong><span>Pick an option, then confirm your choice.</span></li>
+          <li><strong>Share the poll</strong><span>Send the link and check the results as votes come in.</span></li>
+        </ol>
+      </section>
+      <section id="my-votes" class="card">
+        <h2>My votes</h2>
+        <p id="vote-history-empty">Polls you vote in from this browser will appear here.</p>
+        <ul id="vote-history"></ul>
+      </section>
+    </section>
+    <dialog id="profile-dialog" class="card" aria-labelledby="profile-heading">
+      <div class="dialog-header">
+        <h2 id="profile-heading">Sign in on this device</h2>
+        <button id="close-profile" class="button secondary" type="button">Close</button>
+      </div>
+      <p>Your display name stays in this browser. Voting uses your browser ID.</p>
+      <form id="profile-form">
+        <label>Display name <input name="name" maxlength="35" required></label>
+        <button class="button primary" type="submit">Continue</button>
+        <button class="button secondary" id="sign-out" type="button" hidden>Sign out</button>
+        <p role="status" id="profile-status"></p>
+      </form>
+    </dialog>
   </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="/">Pulseboard</a>
+      <nav aria-label="Footer">
+        <a href="#polls">Explore polls</a><a href="#create">Create a poll</a>
+        <a href="#how">How it works</a><a href="#my-votes">My votes</a>
+        <button class="button secondary profile-link" type="button">Sign in</button>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>
