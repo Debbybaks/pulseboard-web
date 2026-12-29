@@ -64,6 +64,28 @@
         <p id="vote-history-empty">Polls you vote in from this browser will appear here.</p>
         <ul id="vote-history"></ul>
       </section>
+    <section id="profile" data-page="profile" class="section-page member-page" hidden aria-labelledby="member-name">
+      <article class="member-card">
+        <div class="member-cover"></div>
+        <div class="member-body">
+          <div id="member-avatar" class="member-avatar" aria-hidden="true"></div>
+          <div class="member-heading">
+            <div>
+              <h2 id="member-name" tabindex="-1"></h2>
+              <p id="member-campus" class="member-campus" hidden></p>
+            </div>
+            <button id="edit-profile" class="button secondary" type="button">Edit profile</button>
+          </div>
+          <p class="member-note">Profile saved on this device</p>
+          <div class="member-activity">
+            <div><strong id="member-vote-count">—</strong><span>Polls voted in</span></div>
+            <a class="button primary" href="#my-votes">View my votes <span aria-hidden="true">↗</span></a>
+          </div>
+          <button class="button secondary" id="sign-out" type="button">Sign out</button>
+          <p role="status" id="member-status"></p>
+        </div>
+      </article>
+    </section>
     <dialog id="profile-dialog" class="card" aria-labelledby="profile-heading">
       <div class="dialog-header">
         <h2 id="profile-heading">Sign in on this device</h2>
@@ -71,9 +93,9 @@
       </div>
       <p>Your display name stays in this browser. Voting uses your browser ID.</p>
       <form id="profile-form">
-        <label>Display name <input name="name" maxlength="35" required></label>
+        <label>Display name <input name="name" maxlength="35" autocomplete="nickname" required></label>
+        <label>Campus or school (optional) <input name="campus" maxlength="65" autocomplete="organization"></label>
         <button class="button primary" type="submit">Continue</button>
-        <button class="button secondary" id="sign-out" type="button" hidden>Sign out</button>
         <p role="status" id="profile-status"></p>
       </form>
     </dialog>

@@ -158,3 +158,16 @@ main.shell { flex:1; }
     background-position: center, 57% center;
   }
 }
+
+.member-card { border:1px solid var(--line); overflow:hidden; border-radius:26px; background:#fffdf9; box-shadow:0 16px 50px #41224c1a; }
+.member-cover { height:clamp(105px,20vw,155px); background:radial-gradient(ellipse at 88% -20%,#ae7cb9,transparent 63%),linear-gradient(125deg,#342044,#6d3d75); }
+.member-body { padding:0 clamp(18px,5vw,34px) clamp(18px,5vw,34px); }
+.member-avatar { display:grid; place-items:center; position:relative; margin-top:-41px; margin-bottom:13px; width:82px; height:82px; border:5px solid #fffdf9; border-radius:23px; color:#442352; background:#f4d8ec; font-size:1.65rem; font-weight:800; }
+.member-heading,.member-activity { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.member-heading h2 { font-size:clamp(2.2rem,6vw,3.9rem); overflow-wrap:anywhere; margin:0; }
+.member-campus,.member-note { color:var(--muted); margin:.45rem 0; }
+.member-heading button,.member-body > button,.dialog-header button,#close-profile { color:var(--ink); background:#fffaf6; }
+.member-activity { margin:17px 0; padding:16px; border:1px solid var(--line); border-radius:15px; background:#fbf4fc; }
+.member-activity strong { display:block; font-size:1.8rem; line-height:1.1; }
+.member-activity div span { color:var(--muted); font-size:.9rem; }
+#profile-form input { color:var(--ink); background:white; }

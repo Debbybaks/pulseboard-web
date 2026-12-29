@@ -35,28 +35,54 @@ const profile = document.querySelector("#profile-dialog");
 const profileForm = document.querySelector("#profile-form");
 const profileStatus = document.querySelector("#profile-status");
 const signOut = document.querySelector("#sign-out");
-let displayName = "";
-try { displayName = localStorage.getItem("pulseboard-name") ?? ""; } catch { }
+const memberStatus = document.querySelector("#member-status");
+const profileKey = "pulseboard-profile-v1";
+let member = { name: "", campus: "" };
+try {
+  const saved = JSON.parse(localStorage.getItem(profileKey) ?? "null");
+  if (saved && typeof saved.name === "string" && typeof saved.campus === "string") member = saved;
+  else member.name = localStorage.getItem("pulseboard-name") ?? "";
+} catch { }
 
 function refreshProfile() {
-  for (const link of document.querySelectorAll(".profile-link")) link.textContent = displayName ? "My profile" : "Sign in";
-  profileForm.elements.name.value = displayName;
-  signOut.hidden = !displayName;
+  for (const link of document.querySelectorAll(".profile-link")) link.textContent = member.name ? "My profile" : "Sign in";
+  profileForm.elements.name.value = member.name;
+  profileForm.elements.campus.value = member.campus;
+  document.querySelector("#member-name").textContent = member.name;
+  const school = document.querySelector("#member-campus");
+  school.textContent = member.campus;
+  school.hidden = !member.campus;
+  document.querySelector("#member-avatar").textContent = member.name.trim().split(/\s+/).slice(0, 2)
+    .map(part => Array.from(part)[0] ?? "").join("").toLocaleUpperCase();
+}
+
+function openProfileEditor() {
+  refreshProfile();
+  document.querySelector("#profile-heading").textContent = member.name ? "Edit profile" : "Set up your profile";
+  profileForm.querySelector('button[type="submit"]').textContent = member.name ? "Save changes" : "Continue";
+  profileStatus.textContent = "";
+  profile.showModal();
 }
 
 for (const link of document.querySelectorAll(".profile-link")) {
-  link.addEventListener("click", () => { profileStatus.textContent = ""; profile.showModal(); });
+  link.addEventListener("click", () => {
+    if (member.name) location.hash = "profile";
+    else openProfileEditor();
+  });
 }
+document.querySelector("#edit-profile").addEventListener("click", openProfileEditor);
 document.querySelector("#close-profile").addEventListener("click", () => profile.close());
 profileForm.addEventListener("submit", event => {
   event.preventDefault();
   const name = profileForm.elements.name.value.trim();
   if (!name) { profileStatus.textContent = "Enter a display name."; return; }
+  const next = { name, campus: profileForm.elements.campus.value.trim() };
   try {
-    localStorage.setItem("pulseboard-name", name);
-    displayName = name;
+    localStorage.setItem(profileKey, JSON.stringify(next));
+    member = next;
     refreshProfile();
     profile.close();
+    if (location.hash !== "#profile") location.hash = "profile";
   } catch {
     profileStatus.textContent = "This browser blocked storage.";
   }
@@ -64,11 +90,12 @@ profileForm.addEventListener("submit", event => {
 signOut.addEventListener("click", () => {
   try {
     localStorage.removeItem("pulseboard-name");
-    displayName = "";
+    localStorage.removeItem(profileKey);
+    member = { name: "", campus: "" };
     refreshProfile();
-    profile.close();
+    location.hash = "";
   } catch {
-    profileStatus.textContent = "This browser blocked storage.";
+    memberStatus.textContent = "Could not sign out. Try again.";
   }
 });
 refreshProfile();
@@ -185,7 +212,7 @@ function pollCard(poll) {
 const pages = Array.from(document.querySelectorAll("[data-page]"));
 function showPage(focus = false) {
   const target = location.hash.slice(1);
-  const page = target.startsWith("poll-") ? "polls"
+  const page = target === "profile" && !member.name ? "home" : target.startsWith("poll-") ? "polls"
     : pages.some(item => item.dataset.page === target) ? target : "home";
   for (const item of pages) item.hidden = item.dataset.page !== page;
   for (const link of document.querySelectorAll("nav a[href^='#']")) {
@@ -200,7 +227,7 @@ function showPage(focus = false) {
     window.scrollTo(0, 0);
     pages.find(item => item.dataset.page === page)?.querySelector("h1, h2")?.focus({ preventScroll: true });
   }
-  if (page === "polls" || page === "my-votes") void load();
+  if (page === "polls" || page === "my-votes" || page === "profile") void load();
 }
 window.addEventListener("hashchange", () => showPage(true));
 
@@ -211,6 +238,7 @@ async function load() {
     history.replaceChildren();
     emptyHistory.hidden = false;
     polls.forEach(addToHistory);
+    document.querySelector("#member-vote-count").textContent = String(myVotes.size);
     const featuredPoll = polls.find(poll => poll.id === "campus-hours") ?? polls[0];
     if (featuredPoll) featured.replaceChildren(pollCard(featuredPoll));
     const otherPolls = polls.filter(poll => poll !== featuredPoll);
