@@ -1,13 +1,17 @@
 import { apiBase } from "./config.js";
 
 const list = document.querySelector("#poll-list");
+const featured = document.querySelector("#featured-poll");
+const empty = document.querySelector("#empty-polls");
 const status = document.querySelector("#status");
 const form = document.querySelector("#poll-form");
 const formStatus = document.querySelector("#form-status");
-let voter = localStorage.getItem("pulseboard-voter");
-if (!voter) {
-  voter = crypto.randomUUID();
+let voter = crypto.randomUUID();
+try {
+  voter = localStorage.getItem("pulseboard-voter") ?? voter;
   localStorage.setItem("pulseboard-voter", voter);
+} catch {
+  // Private browsing may block storage.
 }
 
 async function request(path, data) {
@@ -66,7 +70,11 @@ function pollCard(poll) {
 async function load() {
   try {
     const polls = await request("/polls");
-    list.replaceChildren(...polls.map(pollCard));
+    const featuredPoll = polls.find(poll => poll.id === "campus-hours") ?? polls[0];
+    if (featuredPoll) featured.replaceChildren(pollCard(featuredPoll));
+    const otherPolls = polls.filter(poll => poll !== featuredPoll);
+    list.replaceChildren(...otherPolls.map(pollCard));
+    empty.hidden = otherPolls.length > 0;
     status.textContent = polls.length ? "" : "No polls yet.";
   } catch {
     status.textContent = "Polls are unavailable. Refresh to try again.";
@@ -85,6 +93,7 @@ form.addEventListener("submit", async event => {
       options: data.getAll("option").map(option => option.trim()).filter(Boolean),
     });
     list.prepend(pollCard(poll));
+    empty.hidden = true;
     status.textContent = "";
     form.reset();
     formStatus.textContent = "Poll published.";
