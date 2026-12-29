@@ -66,22 +66,22 @@
       </section>
     <section id="profile" data-page="profile" class="section-page member-page" hidden aria-labelledby="member-name">
       <article class="member-card">
-        <div class="member-cover"></div>
-        <div class="member-body">
+        <header class="member-identity">
           <div id="member-avatar" class="member-avatar" aria-hidden="true"></div>
-          <div class="member-heading">
-            <div>
-              <h2 id="member-name" tabindex="-1"></h2>
-              <p id="member-campus" class="member-campus" hidden></p>
-            </div>
-            <button id="edit-profile" class="button secondary" type="button">Edit profile</button>
-          </div>
-          <p class="member-note">Your profile is stored in this browser.</p>
+          <h2 id="member-name" tabindex="-1"></h2>
+          <p id="member-campus" class="member-campus" hidden></p>
+          <button id="edit-profile" class="button secondary" type="button">Edit profile</button>
+        </header>
+        <div class="member-body">
+          <h3>Voting activity</h3>
           <div class="member-activity">
             <div><strong id="member-vote-count">—</strong><span>Polls voted in</span></div>
             <a class="button primary" href="#my-votes">Open voting history <span aria-hidden="true">↗</span></a>
           </div>
-          <button class="button secondary" id="sign-out" type="button">Sign out</button>
+          <div class="member-actions">
+            <p class="member-note">Your profile is stored in this browser.</p>
+            <button class="button secondary" id="sign-out" type="button">Sign out</button>
+          </div>
           <p role="status" id="member-status"></p>
         </div>
       </article>
