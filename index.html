@@ -18,18 +18,22 @@
   <main class="shell">
     <section class="hero" aria-labelledby="headline">
       <div>
-        <p class="eyebrow">Campus polls</p>
+        <p class="eyebrow"><span aria-hidden="true"></span> The campus conversation</p>
         <h1 id="headline">What’s your<br> <em>take?</em></h1>
         <p class="intro">Ask the campus, cast your vote, and see where everyone lands.</p>
-        <a class="button primary" href="#polls">Find a poll <span aria-hidden="true">↘</span></a>
+        <a class="button primary" href="#create">Ask a question <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <section class="featured" aria-labelledby="featured-title">
+        <p id="featured-title" class="featured-label"><span aria-hidden="true"></span> Featured poll</p>
+        <div id="featured-poll"></div>
+        <p id="status" role="status">Loading polls…</p>
+      </section>
     </section>
     <div class="board">
       <section id="polls" aria-labelledby="poll-heading">
         <h2 id="poll-heading">Open polls</h2>
-        <p id="status" role="status">Loading polls…</p>
         <div id="poll-list"></div>
+        <p id="empty-polls" hidden>New polls appear here after they’re published.</p>
       </section>
       <section id="create" class="card create" aria-labelledby="create-heading">
         <h2 id="create-heading">Start a poll</h2>
